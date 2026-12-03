@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memories</title>
+<style>
+:root{--bg:#fff;--fg:#14171a;--mut:#79828c;--card:#eceff2;--acc:#fffc00;--line:#e3e6ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f12;--fg:#f3f5f7;--mut:#8b949e;--card:#1b1f24;--line:#262b31}}
+:root[data-theme="dark"]{--bg:#0d0f12;--fg:#f3f5f7;--mut:#8b949e;--card:#1b1f24;--line:#262b31}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em}
+.tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+.tabs button{border:0;border-radius:999px;padding:8px 16px;background:var(--card);color:var(--fg);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--acc);color:#14171a}
+.ico{border:0;background:var(--card);color:var(--fg);width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer}
+main{padding:0 2px 110px}
+h2{position:sticky;top:calc(env(safe-area-inset-top,0px) + 105px);margin:0;padding:16px 12px 8px;font-size:17px;font-weight:700;background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:2px}
+.t{position:relative;aspect-ratio:3/4;border:0;padding:0;background:var(--card);overflow:hidden;cursor:pointer}
+.t img,.t video{width:100%;height:100%;object-fit:cover;display:block}
+.t .ov{position:absolute;inset:0;pointer-events:none}
+.t .vb{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px}
+.t:focus-visible,.tabs button:focus-visible,.ico:focus-visible,.fab:focus-visible{outline:3px solid #2f7cf6;outline-offset:2px}
+.empty{margin:12vh auto 0;max-width:340px;text-align:center;padding:0 20px}
+.empty h3{font-size:22px;margin:0 0 8px}
+.empty p{color:var(--mut);margin:0 0 20px}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px;margin-top:10px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#14171a}
+.btn.alt{background:var(--card);color:var(--fg)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:999px;padding:14px 20px;font:inherit;font-weight:700;background:var(--acc);color:#14171a;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}
+#v{position:fixed;inset:0;z-index:20;background:#000;display:none;touch-action:pan-y;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#v.open{display:block}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage .m{position:relative;max-width:100%;max-height:100%;display:flex}
+#stage img.main,#stage video{max-width:100vw;max-height:100vh;object-fit:contain;display:block}
+#stage img.ovl{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.vt{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;align-items:center;padding:14px;color:#fff;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.vt button{background:rgba(255,255,255,.18);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.z{position:absolute;top:70px;bottom:0;width:35%;z-index:1;border:0;background:transparent;cursor:pointer}
+.z.l{left:0}.z.r{right:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#st{margin:10px 12px;padding:10px 14px;border-radius:12px;background:var(--card);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>Memories</h1>
+    <div style="display:flex;gap:8px"><button class="ico" id="cl" aria-label="Remove all saved memories" title="Remove all saved memories">🗑</button><button class="ico" id="th" aria-label="Switch light or dark theme">◐</button></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-f="all" class="on">All</button>
+    <button data-f="photo">Photos</button>
+    <button data-f="video">Videos</button>
+  </div>
+</header>
+<div id="st" hidden></div>
+<main id="main"></main>
+<button class="fab" id="add" hidden>Add more</button>
+
+<div id="v" role="dialog" aria-label="Memory viewer">
+  <div class="vt"><button id="x" aria-label="Close">✕</button><span id="vd"></span><span id="vc" style="min-width:40px;text-align:right"></span></div>
+  <div id="stage"></div>
+  <button class="z l" id="pv" aria-label="Previous memory"></button>
+  <button class="z r" id="nx" aria-label="Next memory"></button>
+</div>
+
+<input class="sr" type="file" id="fi" multiple accept=".zip,application/zip,image/*,video/*" tabindex="-1">
+<input class="sr" type="file" id="fd" webkitdirectory multiple tabindex="-1">
+
+<script>
+const $=s=>document.querySelector(s);
+const IMG=/\.(jpe?g|png|webp|gif|heic|avif)$/i, VID=/\.(mp4|mov|webm|m4v)$/i;
+let all=[], seen=new Set(), view=[], filter='all', cur=-1;
+
+function ingest(files){
+  const map=new Map(), fresh=[];
+  for(const f of files){
+    const n=f.name, isV=VID.test(n)||f.type.startsWith('video'), isI=IMG.test(n)||f.type.startsWith('image');
+    if(!isV&&!isI) continue;
+    const m=n.match(/^(.*)-(main|overlay)\.[^.]+$/i);
+    const key=(f.webkitRelativePath||'')+(m?m[1]:n), role=m?m[2].toLowerCase():'main';
+    if(role==='main'&&seen.has(key)) continue;
+    const e=map.get(key)||{key};
+    const url=URL.createObjectURL(f);
+    if(role==='overlay'){e.overlay=url;e.ovB=f}
+    else{
+      e.url=url; e.video=isV; e.blob=f;
+      const d=n.match(/(\d{4})-(\d{2})-(\d{2})/);
+      e.date=d?new Date(+d[1],+d[2]-1,+d[3]):new Date(f.lastModified);
+    }
+    map.set(key,e);
+  }
+  for(const e of map.values()){
+    if(e.url){seen.add(e.key);all.push(e);fresh.push(e)}
+    else if(e.overlay){const x=all.find(a=>a.key===e.key);if(x){x.overlay=e.overlay;x.ovB=e.ovB;fresh.push(x)}}
+  }
+  all.sort((a,b)=>b.date-a.date);
+  render();
+  persist(fresh);
+}
+
+const io=new IntersectionObserver(es=>{
+  for(const en of es) if(en.isIntersecting){const v=en.target; v.src=v.dataset.src+'#t=0.1'; io.unobserve(v)}
+},{rootMargin:'400px'});
+
+function render(){
+  const main=$('#main');
+  view=all.filter(e=>filter==='all'||(filter==='video')===e.video);
+  $('#add').hidden=!all.length;
+  if(!all.length){
+    main.innerHTML=`<div class="empty"><h3>Add your memories</h3><p>Choose the .zip files from your Snapchat backup, or pick photos and videos directly. Everything stays on this device.</p>
+    <button class="btn" id="b1">Choose zip or media files</button><button class="btn alt" id="b2">Choose a folder</button></div>`;
+    $('#b1').onclick=()=>$('#fi').click(); $('#b2').onclick=()=>$('#fd').click();
+    return;
+  }
+  if(!view.length){main.innerHTML='<div class="empty"><p>Nothing here yet.</p></div>';return}
+  let html='', last='', open=false;
+  view.forEach((e,i)=>{
+    const lab=e.date.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    if(lab!==last){ if(open) html+='</div>'; html+=`<h2>${lab}</h2><div class="grid">`; open=true; last=lab }
+    const media=e.video?`<video data-src="${e.url}" muted playsinline preload="metadata"></video>`:`<img src="${e.url}" loading="lazy" alt="">`;
+    html+=`<button class="t" data-i="${i}" aria-label="Open memory from ${e.date.toLocaleDateString()}">${media}${e.overlay?`<img class="ov" src="${e.overlay}" alt="">`:''}${e.video?'<span class="vb">▶ Video</span>':''}</button>`;
+  });
+  main.innerHTML=html+'</div>';
+  main.querySelectorAll('video[data-src]').forEach(v=>io.observe(v));
+}
+
+/* Saved library: kept on this device so you don’t have to add your zips again */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('memories',1);r.onupgradeneeded=()=>r.result.createObjectStore('m',{keyPath:'key'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function persist(items){
+  if(!items.length) return;
+  try{
+    if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
+    const db=await dbp, tx=db.transaction('m','readwrite'), os=tx.objectStore('m');
+    for(const e of items) os.put({key:e.key,blob:e.blob,ovB:e.ovB||null,video:e.video,date:e.date.getTime()});
+    await new Promise(r=>{tx.oncomplete=tx.onerror=tx.onabort=r});
+  }catch(_){}
+}
+async function loadSaved(){
+  try{
+    const db=await dbp;
+    const rows=await new Promise((res,rej)=>{const q=db.transaction('m').objectStore('m').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+    for(const r of rows){
+      if(seen.has(r.key)) continue;
+      seen.add(r.key);
+      all.push({key:r.key,blob:r.blob,ovB:r.ovB,url:URL.createObjectURL(r.blob),overlay:r.ovB?URL.createObjectURL(r.ovB):null,video:r.video,date:new Date(r.date)});
+    }
+    all.sort((a,b)=>b.date-a.date);
+  }catch(_){}
+  render();
+}
+$('#cl').onclick=async()=>{
+  if(!confirm('Remove all memories saved in this app? Your original zip files are not affected.')) return;
+  try{const db=await dbp;db.transaction('m','readwrite').objectStore('m').clear()}catch(_){}
+  all.forEach(e=>{URL.revokeObjectURL(e.url);if(e.overlay)URL.revokeObjectURL(e.overlay)});
+  all=[];seen=new Set();render();
+};
+
+/* Zip reading: parses the zip index and extracts one file at a time, so large backups don’t have to fit in memory at once. */
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',avif:'image/avif',mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+const st=t=>{const s=$('#st');s.hidden=!t;s.textContent=t||''};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const extOf=n=>n.split('.').pop().toLowerCase();
+
+async function zipEntries(file){
+  const size=file.size, base=Math.max(0,size-65557);
+  const tail=new DataView(await file.slice(base,size).arrayBuffer());
+  let p=tail.byteLength-22;
+  while(p>=0&&tail.getUint32(p,true)!==0x06054b50) p--;
+  if(p<0) throw new Error('Not a zip');
+  let n=tail.getUint16(p+10,true), cdSize=tail.getUint32(p+12,true), cdOff=tail.getUint32(p+16,true);
+  if((cdOff===0xFFFFFFFF||cdSize===0xFFFFFFFF||n===0xFFFF)&&p>=20&&tail.getUint32(p-20,true)===0x07064b50){
+    const z64=Number(tail.getBigUint64(p-12,true));
+    const z=new DataView(await file.slice(z64,z64+56).arrayBuffer());
+    n=Number(z.getBigUint64(32,true)); cdSize=Number(z.getBigUint64(40,true)); cdOff=Number(z.getBigUint64(48,true));
+  }
+  const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()), td=new TextDecoder(), out=[];
+  let o=0;
+  while(o+46<=cd.byteLength&&cd.getUint32(o,true)===0x02014b50){
+    const method=cd.getUint16(o+10,true), nl=cd.getUint16(o+28,true), el=cd.getUint16(o+30,true), cl=cd.getUint16(o+32,true);
+    let comp=cd.getUint32(o+20,true), u=cd.getUint32(o+24,true), off=cd.getUint32(o+42,true);
+    const name=td.decode(new Uint8Array(cd.buffer,o+46,nl));
+    if(comp===0xFFFFFFFF||off===0xFFFFFFFF||u===0xFFFFFFFF){
+      let q=o+46+nl; const end=q+el;
+      while(q+4<=end){
+        const id=cd.getUint16(q,true), len=cd.getUint16(q+2,true);
+        if(id===1){
+          let r=q+4;
+          if(u===0xFFFFFFFF){u=Number(cd.getBigUint64(r,true));r+=8}
+          if(comp===0xFFFFFFFF){comp=Number(cd.getBigUint64(r,true));r+=8}
+          if(off===0xFFFFFFFF){off=Number(cd.getBigUint64(r,true))}
+        }
+        q+=4+len;
+      }
+    }
+    out.push({name,method,comp,off});
+    o+=46+nl+el+cl;
+  }
+  return out;
+}
+
+async function zipBlob(file,e,type){
+  const h=new DataView(await file.slice(e.off,e.off+30).arrayBuffer());
+  const start=e.off+30+h.getUint16(26,true)+h.getUint16(28,true);
+  const raw=file.slice(start,start+e.comp,type);
+  if(e.method===0) return raw;
+  const b=await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+  return new Blob([b],{type});
+}
+
+async function ingestAny(files){
+  const isZip=f=>/\.zip$/i.test(f.name);
+  const zips=files.filter(isZip), rest=files.filter(f=>!isZip(f));
+  if(rest.length) ingest(rest);
+  for(let zi=0;zi<zips.length;zi++){
+    const z=zips[zi], tag=zips.length>1?`Zip ${zi+1} of ${zips.length}: `:'';
+    try{
+      st(tag+'Reading '+z.name+'…');
+      const list=(await zipEntries(z)).filter(e=>!e.name.endsWith('/')&&!e.name.startsWith('__MACOSX')&&(e.method===0||e.method===8)&&MIME[extOf(e.name)]);
+      if(!list.length){st('No photos or videos found in '+z.name);await wait(3500);continue}
+      let batch=[];
+      for(let i=0;i<list.length;i++){
+        const e=list[i], type=MIME[extOf(e.name)];
+        batch.push(new File([await zipBlob(z,e,type)],e.name.split('/').pop(),{type,lastModified:z.lastModified}));
+        if(batch.length>=150||i===list.length-1){ingest(batch);batch=[]}
+        st(`${tag}Loading ${i+1} of ${list.length}`);
+      }
+    }catch(err){
+      st('Could not read '+z.name+'. Check that the zip finished downloading and is not damaged.');
+      await wait(4000);
+    }
+  }
+  st('');
+}
+
+function show(i){
+  if(i<0||i>=view.length) return;
+  cur=i; const e=view[i];
+  $('#stage').innerHTML=`<div class="m">${e.video?`<video src="${e.url}" autoplay loop playsinline></video>`:`<img class="main" src="${e.url}" alt="">`}${e.overlay?`<img class="ovl" src="${e.overlay}" alt="">`:''}</div>`;
+  $('#vd').textContent=e.date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  $('#vc').textContent=(i+1)+'/'+view.length;
+  if(!(history.state&&history.state.v))history.pushState({v:1},'');
+  $('#v').classList.add('open');
+}
+function closeV(){$('#v').classList.remove('open');$('#stage').innerHTML='';cur=-1;if(history.state&&history.state.v)history.back()}
+addEventListener('popstate',()=>{if(cur>=0)closeV()});
+
+$('#main').addEventListener('click',ev=>{const t=ev.target.closest('.t');if(t)show(+t.dataset.i)});
+$('#nx').onclick=()=>show(cur+1); $('#pv').onclick=()=>show(cur-1); $('#x').onclick=closeV;
+document.addEventListener('keydown',ev=>{
+  if(cur<0) return;
+  if(ev.key==='ArrowRight')show(cur+1); else if(ev.key==='ArrowLeft')show(cur-1); else if(ev.key==='Escape')closeV();
+});
+let sx=0,sy=0;
+$('#v').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#v').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dy)>90&&Math.abs(dy)>Math.abs(dx)) closeV();
+  else if(Math.abs(dx)>50) show(dx<0?cur+1:cur-1);
+});
+$('#tabs').addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  filter=b.dataset.f; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); render();
+});
+$('#add').onclick=()=>$('#fi').click();
+for(const id of ['#fi','#fd']) $(id).addEventListener('change',e=>{ingestAny([...e.target.files]);e.target.value=''});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();ingestAny([...e.dataTransfer.files])});
+$('#th').onclick=()=>{
+  const r=document.documentElement, dark=getComputedStyle(r).getPropertyValue('--bg').trim()==='#0d0f12';
+  r.dataset.theme=dark?'light':'dark';
+};
+loadSaved();
+</script>
+</body>
+</html>
