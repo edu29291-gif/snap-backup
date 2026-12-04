@@ -46,8 +46,6 @@ h2{position:sticky;top:calc(env(safe-area-inset-top,0px) + 105px);margin:0;paddi
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #st{margin:10px 12px;padding:10px 14px;border-radius:12px;background:var(--card);font-weight:600}
 #v,#v *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#ps{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:26px;letter-spacing:-3px;display:none;align-items:center;justify-content:center;z-index:2;pointer-events:none}
-#ps.on{display:flex}
 #sb{position:fixed;right:2px;top:calc(env(safe-area-inset-top,0px) + 120px);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:30px;z-index:7;display:none;pointer-events:none}
 #sbt{position:absolute;right:0;top:0;width:28px;height:56px;border-radius:14px;background:var(--acc);color:#14171a;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
 #sbl{position:absolute;right:36px;top:0;height:56px;display:flex;align-items:center;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -75,7 +73,6 @@ h2{position:sticky;top:calc(env(safe-area-inset-top,0px) + 105px);margin:0;paddi
 <div id="v" role="dialog" aria-label="Memory viewer">
   <div class="vt"><button id="x" aria-label="Close">✕</button><span id="vd"></span><span id="vc" style="min-width:40px;text-align:right"></span></div>
   <div id="stage"></div>
-  <div id="ps" aria-hidden="true">❚❚</div>
   <button class="z l" id="pv" aria-label="Previous memory"></button>
   <button class="z r" id="nx" aria-label="Next memory"></button>
 </div>
@@ -297,13 +294,13 @@ $('#main').addEventListener('click',ev=>{const t=ev.target.closest('.t');if(t)sh
 let holdT=null, held=false, px=0, py=0;
 function holdEnd(){
   clearTimeout(holdT);
-  if(held){held=false;$('#ps').classList.remove('on');const v=$('#stage video');if(v)v.play()}
+  if(held){held=false;const v=$('#stage video');if(v)v.play()}
 }
 for(const [id,dir] of [['#nx',1],['#pv',-1]]){
   const b=$(id);
   b.addEventListener('pointerdown',e=>{
     px=e.clientX;py=e.clientY;held=false;clearTimeout(holdT);
-    holdT=setTimeout(()=>{held=true;const v=$('#stage video');if(v){v.pause();$('#ps').classList.add('on')}},220);
+    holdT=setTimeout(()=>{held=true;const v=$('#stage video');if(v)v.pause()},220);
   });
   b.addEventListener('pointerup',e=>{
     clearTimeout(holdT);
